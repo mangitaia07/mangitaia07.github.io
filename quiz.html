@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ауа райы викторинасы</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: transparent !important;
+  font-family: Arial, sans-serif;
+  color: #173b35;
+}
+
+body {
+  padding: 15px;
+}
+
+.game {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 25px;
+  background: rgba(255,255,255,0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.55);
+  border-radius: 24px;
+  box-shadow: 0 8px 35px rgba(0,0,0,0.12);
+}
+
+.languages {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.language {
+  padding: 8px 12px;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 9px;
+  background: rgba(255,255,255,.35);
+  color: #173b35;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.language.active,
+.language:hover {
+  background: #fff;
+  color: #15803d;
+}
+
+h1 {
+  text-align: center;
+  font-size: 28px;
+  color: #123c32;
+}
+
+.subtitle {
+  text-align: center;
+  color: #244f43;
+  font-weight: 600;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  font-weight: bold;
+  color: #173b35;
+}
+
+.progress {
+  height: 9px;
+  background: rgba(255,255,255,.5);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #16a34a;
+  transition: width .3s;
+}
+
+#question {
+  font-size: 21px;
+  line-height: 1.5;
+  margin: 25px 0;
+  color: #153c32;
+}
+
+.answer {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 13px;
+  background: rgba(255,255,255,.65);
+  color: #173b35;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.answer:hover:not(:disabled) {
+  background: rgba(255,255,255,.95);
+  transform: translateY(-2px);
+}
+
+.answer:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.correct {
+  background: #15803d !important;
+  color: white !important;
+}
+
+.wrong {
+  background: #dc2626 !important;
+  color: white !important;
+}
+
+#message {
+  min-height: 30px;
+  text-align: center;
+  font-weight: bold;
+  margin: 15px 0;
+  color: #173b35;
+}
+
+.main-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #15803d;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.main-btn:hover {
+  background: #166534;
+  transform: translateY(-2px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.result {
+  text-align: center;
+  padding: 20px 0;
+}
+
+#finalScore {
+  font-size: 48px;
+  font-weight: bold;
+  color: #15803d;
+}
+
+#gameOver,
+#resultText,
+#resultMessage,
+#yourScore {
+  color: #173b35;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #244f43;
+}
+
+@media(max-width:480px) {
+  .game {
+    padding: 17px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+
+  #question {
+    font-size: 18px;
+  }
+
+  .answer {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="game">
+
+  <div class="languages">
+    <button class="language active" data-lang="kk">ҚАЗ</button>
+    <button class="language" data-lang="ru">РУС</button>
+    <button class="language" data-lang="en">ENG</button>
+  </div>
+
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+
+  <section id="startScreen">
+    <h2 id="welcome" style="text-align:center"></h2>
+    <p id="intro" style="text-align:center;line-height:1.7"></p>
+    <button class="main-btn" id="startButton"></button>
+  </section>
+
+  <section id="quizScreen" class="hidden">
+
+    <div class="info">
+      <span id="questionNumber"></span>
+      <span id="score"></span>
+      <span id="timer">⏱️ 15</span>
+    </div>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div id="answers"></div>
+
+    <div id="message"></div>
+
+    <button id="nextBtn" class="main-btn hidden"></button>
+
+  </section>
+
+  <section id="resultScreen" class="hidden result">
+    <h2 id="gameOver"></h2>
+    <p id="yourScore"></p>
+    <div id="finalScore">0/100</div>
+    <h3 id="resultText"></h3>
+    <p id="resultMessage"></p>
+    <button class="main-btn" id="playAgain"></button>
+  </section>
+
+  <div class="footer" id="footer"></div>
+
+</main>
+
+<script>
+
+const data = {
+
+kk: {
+title: "🌦️ Ауа райы викторинасы",
+subtitle: "Біліміңді тексер! 10 сұраққа жауап бер!",
+welcome: "🌤️ Қош келдің!",
+intro: "Бұл ойында ауа райы туралы 10 сұрақ беріледі. Әр сұраққа 15 секунд уақыт беріледі. Әр дұрыс жауапқа 10 ұпай жинайсың!",
+start: "🚀 Ойынды бастау",
+questionText: "Сұрақ",
+scoreText: "⭐ Ұпай",
+next: "Келесі сұрақ →",
+result: "🏆 Нәтижені көру",
+correct: "✅ Дұрыс жауап! +10 ұпай",
+wrong: "❌ Қате жауап! Дұрыс жауап жасыл түспен көрсетілді.",
+timeout: "⏰ Уақыт аяқталды!",
+gameOver: "🏆 Ойын аяқталды!",
+yourScore: "Сенің жинаған ұпайың:",
+playAgain: "🔄 Қайта ойнау",
+footer: "🌍 Ауа райы туралы білім сайысы",
+
+results: [
+[100, "🌟 Керемет! Сен үздіксің!", "Ауа райы туралы білімің өте жоғары!"],
+[70, "👏 Жақсы нәтиже!", "Сен ауа райы туралы жақсы білесің!"],
+[40, "👍 Жаман емес!", "Тағы да біліміңді жетілдір!"],
+[0, "💪 Қайта байқап көр!", "Жаттығу арқылы нәтижені жақсарта аласың!"]
+],
+
+questions: [
+["1. Ауа райы дегеніміз не?", ["Жердің құрылысы", "Атмосфераның белгілі бір уақыттағы жағдайы", "Мұхиттың тереңдігі", "Өсімдіктер әлемі"], 1],
+["2. Ауа температурасын өлшейтін құрал?", ["Барометр", "Компас", "Термометр", "Гигрометр"], 2],
+["3. Желдің жылдамдығын өлшейтін құрал?", ["Анемометр", "Термометр", "Сағат", "Сызғыш"], 0],
+["4. Жаңбыр қайдан пайда болады?", ["Жер астынан", "Бұлттардан", "Таулардан", "Өсімдіктерден"], 1],
+["5. Атмосфералық қысымды өлшейтін құрал?", ["Барометр", "Термометр", "Микроскоп", "Телескоп"], 0],
+["6. Қар көбіне қандай температурада жауады?", ["Тек ыстықта", "0°C маңында және одан төмен", "Тек +30°C-та", "Тек жазда"], 1],
+["7. Кемпірқосақ қалай пайда болады?", ["Желден", "Найзағайдан", "Күн сәулесінің су тамшыларында сынуы мен шағылуынан", "Қардан"], 2],
+["8. Найзағай кезінде қай жерде тұру қауіпті?", ["Үйде", "Биік ағаштың астында", "Қауіпсіз ғимаратта", "Жабық көлікте"], 1],
+["9. Ауа райын болжаумен кім айналысады?", ["Дәрігер", "Мұғалім", "Метеоролог", "Құрылысшы"], 2],
+["10. Климат дегеніміз не?", ["Бір күндік ауа райы", "Аймақтың көпжылдық ауа райы режимі", "Бір сағаттық жел", "Бір күндік жаңбыр"], 1]
+]
+},
+
+ru: {
+title: "🌦️ Викторина о погоде",
+subtitle: "Проверь свои знания! Ответь на 10 вопросов!",
+welcome: "🌤️ Добро пожаловать!",
+intro: "В этой игре будет 10 вопросов о погоде. На каждый вопрос даётся 15 секунд. За каждый правильный ответ ты получаешь 10 баллов!",
+start: "🚀 Начать игру",
+questionText: "Вопрос",
+scoreText: "⭐ Баллы",
+next: "Следующий вопрос →",
+result: "🏆 Посмотреть результат",
+correct: "✅ Правильный ответ! +10 баллов",
+wrong: "❌ Неверный ответ! Правильный ответ выделен зелёным.",
+timeout: "⏰ Время вышло!",
+gameOver: "🏆 Игра окончена!",
+yourScore: "Твои баллы:",
+playAgain: "🔄 Играть снова",
+footer: "🌍 Викторина о погоде",
+
+results: [
+[100, "🌟 Отлично! Ты лучший!", "Твои знания о погоде очень высокие!"],
+[70, "👏 Хороший результат!", "Ты хорошо знаешь погоду!"],
+[40, "👍 Неплохо!", "Продолжай улучшать свои знания!"],
+[0, "💪 Попробуй ещё раз!", "Практика поможет улучшить результат!"]
+],
+
+questions: [
+["1. Что такое погода?", ["Строение Земли", "Состояние атмосферы в определённое время", "Глубина океана", "Мир растений"], 1],
+["2. Каким прибором измеряют температуру воздуха?", ["Барометр", "Компас", "Термометр", "Гигрометр"], 2],
+["3. Каким прибором измеряют скорость ветра?", ["Анемометр", "Термометр", "Часы", "Линейка"], 0],
+["4. Откуда появляется дождь?", ["Из-под земли", "Из облаков", "Из гор", "Из растений"], 1],
+["5. Каким прибором измеряют атмосферное давление?", ["Барометр", "Термометр", "Микроскоп", "Телескоп"], 0],
+["6. При какой температуре чаще всего идёт снег?", ["Только в жару", "Около 0°C и ниже", "Только при +30°C", "Только летом"], 1],
+["7. Как появляется радуга?", ["Из-за ветра", "Из-за молнии", "Из-за преломления и отражения света в каплях воды", "Из-за снега"], 2],
+["8. Где опасно находиться во время грозы?", ["Дома", "Под высоким деревом", "В безопасном здании", "В закрытом автомобиле"], 1],
+["9. Кто прогнозирует погоду?", ["Врач", "Учитель", "Метеоролог", "Строитель"], 2],
+["10. Что такое климат?", ["Погода за один день", "Многолетний режим погоды региона", "Ветер за один час", "Дождь за один день"], 1]
+]
+},
+
+en: {
+title: "🌦️ Weather Quiz",
+subtitle: "Test your knowledge! Answer 10 questions!",
+welcome: "🌤️ Welcome!",
+intro: "This game has 10 questions about weather. You have 15 seconds for each question. Each correct answer gives you 10 points!",
+start: "🚀 Start Game",
+questionText: "Question",
+scoreText: "⭐ Score",
+next: "Next Question →",
+result: "🏆 View Result",
+correct: "✅ Correct answer! +10 points",
+wrong: "❌ Wrong answer! The correct answer is highlighted in green.",
+timeout: "⏰ Time is up!",
+gameOver: "🏆 Game Over!",
+yourScore: "Your score:",
+playAgain: "🔄 Play Again",
+footer: "🌍 Weather Knowledge Quiz",
+
+results: [
+[100, "🌟 Excellent! You are amazing!", "Your knowledge of weather is outstanding!"],
+[70, "👏 Good result!", "You know a lot about weather!"],
+[40, "👍 Not bad!", "Keep improving your knowledge!"],
+[0, "💪 Try again!", "Practice will help improve your result!"]
+],
+
+questions: [
+["1. What is weather?", ["The structure of Earth", "The state of the atmosphere at a certain time", "The depth of the ocean", "The plant world"], 1],
+["2. Which instrument measures air temperature?", ["Barometer", "Compass", "Thermometer", "Hygrometer"], 2],
+["3. Which instrument measures wind speed?", ["Anemometer", "Thermometer", "Clock", "Ruler"], 0],
+["4. Where does rain come from?", ["Underground", "Clouds", "Mountains", "Plants"], 1],
+["5. Which instrument measures atmospheric pressure?", ["Barometer", "Thermometer", "Microscope", "Telescope"], 0],
+["6. At what temperature does snow usually fall?", ["Only in heat", "Around 0°C and below", "Only at +30°C", "Only in summer"], 1],
+["7. How is a rainbow formed?", ["By wind", "By lightning", "By refraction and reflection of sunlight in water drops", "By snow"], 2],
+["8. Where is it dangerous to stand during a thunderstorm?", ["Inside a house", "Under a tall tree", "In a safe building", "Inside a closed car"], 1],
+["9. Who forecasts the weather?", ["Doctor", "Teacher", "Meteorologist", "Builder"], 2],
+["10. What is climate?", ["Weather for one day", "A region's long-term weather pattern", "Wind for one hour", "Rain for one day"], 1]
+]
+}
+
+};
+
+let language = "kk";
+let current = 0;
+let points = 0;
+let seconds = 15;
+let timer;
+let answered = false;
+let lastAnswer = null;
+
+function text() {
+  return data[language];
+}
+
+function changeLanguage(newLanguage) {
+  language = newLanguage;
+
+  const t = text();
+
+  document.documentElement.lang = language;
+  document.title = t.title;
+
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("welcome").textContent = t.welcome;
+  document.getElementById("intro").textContent = t.intro;
+  document.getElementById("startButton").textContent = t.start;
+  document.getElementById("gameOver").textContent = t.gameOver;
+  document.getElementById("yourScore").textContent = t.yourScore;
+  document.getElementById("playAgain").textContent = t.playAgain;
+  document.getElementById("footer").textContent = t.footer;
+
+  document.querySelectorAll("[data-lang]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.lang === language
+    );
+  });
+
+  if (!document.getElementById("quizScreen").classList.contains("hidden")) {
+    if (answered) {
+      showAnsweredQuestion();
+    } else {
+      renderCurrentQuestion();
+    }
+  }
+
+  if (!document.getElementById("resultScreen").classList.contains("hidden")) {
+    showResult();
+  }
+}
+
+function startGame() {
+  clearInterval(timer);
+
+  current = 0;
+  points = 0;
+
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  clearInterval(timer);
+
+  answered = false;
+  lastAnswer = null;
+  seconds = 15;
+  renderCurrentQuestion();
+
+  timer = setInterval(() => {
+    seconds--;
+    document.getElementById("timer").textContent = "⏱️ " + seconds;
+    if (seconds <= 0) {
+      clearInterval(timer);
+      checkAnswer(-1, null);
+    }
+  }, 1000);
+}
+
+function renderCurrentQuestion() {
+  const t = text();
+  const question = t.questions[current];
+
+  document.getElementById("questionNumber").textContent =
+    t.questionText + ": " + (current + 1) + "/10";
+
+  document.getElementById("score").textContent =
+    t.scoreText + ": " + points;
+
+  document.getElementById("timer").textContent = "⏱️ " + seconds;
+
+  document.getElementById("progressBar").style.width =
+    (current / 10 * 100) + "%";
+
+  document.getElementById("question").textContent = question[0];
+  document.getElementById("message").textContent = "";
+
+  document.getElementById("nextBtn").classList.add("hidden");
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  question[1].forEach((answer, index) => {
+    const button = document.createElement("button");
+
+    button.className = "answer";
+    button.textContent =
+      String.fromCharCode(65 + index) + ". " + answer;
+
+    button.addEventListener("click", () => {
+      checkAnswer(index, button);
+    });
+
+    answers.appendChild(button);
+  });
+
+}
+
+function checkAnswer(answerIndex, clickedButton) {
+  if (answered) return;
+
+  answered = true;
+  lastAnswer = answerIndex;
+  clearInterval(timer);
+
+  const t = text();
+  const question = t.questions[current];
+
+  document.querySelectorAll(".answer").forEach((button, index) => {
+    button.disabled = true;
+
+    if (index === question[2]) {
+      button.classList.add("correct");
+    }
+  });
+
+  if (answerIndex === question[2]) {
+    points += 10;
+    document.getElementById("message").textContent = t.correct;
+  } else {
+    if (clickedButton) {
+      clickedButton.classList.add("wrong");
+    }
+
+    document.getElementById("message").textContent =
+      answerIndex === -1 ? t.timeout : t.wrong;
+  }
+
+  document.getElementById("score").textContent =
+    t.scoreText + ": " + points;
+
+  const nextButton = document.getElementById("nextBtn");
+
+  nextButton.textContent =
+    current === 9 ? t.result : t.next;
+
+  nextButton.classList.remove("hidden");
+}
+
+function showAnsweredQuestion() {
+  const t = text();
+  const question = t.questions[current];
+
+  document.getElementById("questionNumber").textContent =
+    t.questionText + ": " + (current + 1) + "/10";
+
+  document.getElementById("score").textContent =
+    t.scoreText + ": " + points;
+
+  document.getElementById("question").textContent = question[0];
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  question[1].forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.disabled = true;
+    button.textContent =
+      String.fromCharCode(65 + index) + ". " + answer;
+
+    if (index === question[2]) {
+      button.classList.add("correct");
+    } else if (index === lastAnswer) {
+      button.classList.add("wrong");
+    }
+
+    answers.appendChild(button);
+  });
+
+  document.getElementById("message").textContent =
+    lastAnswer === -1 ? t.timeout : lastAnswer === question[2] ? t.correct : t.wrong;
+
+  document.getElementById("nextBtn").textContent =
+    current === 9 ? t.result : t.next;
+
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  current++;
+
+  if (current < 10) {
+    showQuestion();
+  } else {
+    finishGame();
+  }
+}
+
+function showResult() {
+  const t = text();
+
+  document.getElementById("gameOver").textContent = t.gameOver;
+  document.getElementById("yourScore").textContent = t.yourScore;
+  document.getElementById("finalScore").textContent = points + "/100";
+
+  const result = t.results.find(item => points >= item[0]);
+
+  document.getElementById("resultText").textContent = result[1];
+  document.getElementById("resultMessage").textContent = result[2];
+}
+
+function finishGame() {
+  clearInterval(timer);
+
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  document.getElementById("progressBar").style.width = "100%";
+
+  showResult();
+}
+
+document.getElementById("startButton").addEventListener(
+  "click", startGame
+);
+
+document.getElementById("playAgain").addEventListener(
+  "click", startGame
+);
+
+document.getElementById("nextBtn").addEventListener(
+  "click", nextQuestion
+);
+
+document.querySelectorAll("[data-lang]").forEach(button => {
+  button.addEventListener("click", () => {
+    changeLanguage(button.dataset.lang);
+  });
+});
+
+changeLanguage("kk");
+
+</script>
+
+</body>
+</html>
