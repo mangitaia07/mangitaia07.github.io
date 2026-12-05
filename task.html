@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #083f43;
+      background:
+        linear-gradient(rgba(210, 240, 255, .45), rgba(235, 255, 225, .30)),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85")
+        center / cover fixed;
+    }
+
+    .page {
+      width: min(92%, 980px);
+      margin: auto;
+      padding: 28px 0 45px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 30px;
+      background: rgba(224, 249, 239, .9);
+      color: #087354;
+      font-weight: bold;
+    }
+
+    h1 {
+      margin: 28px 0 12px;
+      font-size: clamp(38px, 6vw, 65px);
+    }
+
+    .intro {
+      margin: 0 0 28px;
+      font-size: clamp(17px, 2vw, 22px);
+      line-height: 1.5;
+    }
+
+    .choices {
+      display: grid;
+      gap: 15px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      padding: 22px 27px;
+      border: 2px solid transparent;
+      border-radius: 25px;
+      background: rgba(245, 254, 251, .84);
+      color: #11474b;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .choice:hover,
+    .choice.selected {
+      border-color: #17966d;
+      background: rgba(225, 252, 238, .98);
+    }
+
+    .radio {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border: 2px solid #60757c;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .choice.selected .radio {
+      border: 8px solid #159b70;
+    }
+
+    .icon { font-size: 31px; }
+
+    #videoModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      padding: 20px;
+      background: rgba(0, 40, 35, .78);
+      align-items: center;
+      justify-content: center;
+    }
+
+    #videoModal.show {
+      display: flex;
+    }
+
+    .videoCard {
+      position: relative;
+      width: min(900px, 100%);
+      padding: 20px;
+      border-radius: 20px;
+      background: white;
+    }
+
+    #videoTitle {
+      margin: 0 45px 15px 0;
+      color: #087354;
+      font-size: 22px;
+    }
+
+    #ecoVideo {
+      width: 100%;
+      max-height: 70vh;
+      display: block;
+      border-radius: 12px;
+      background: black;
+    }
+
+    #closeVideo {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      border: 0;
+      background: transparent;
+      color: #07594c;
+      font-size: 34px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <div class="badge">🌱 Интерактивті эко-тапсырма</div>
+
+    <h1>Жерді бірге құтқарайық!</h1>
+
+    <p class="intro">
+      Өзің жасайтын пайдалы әрекетті таңда.
+      Жауапты басқанда, соған арналған бейне шығады.
+    </p>
+
+    <section class="choices">
+
+      <!-- 1-видео -->
+      <button class="choice"
+        data-video="https://video.wixstatic.com/video/2c8d0f_57c28426dba54f7c82923fee7e3acafb/720p/mp4/file.mp4"
+        data-title="Велосипед және экологиялық көлік">
+        <span class="radio"></span>
+        <span class="icon">🚲</span>
+        Велосипедпен жүремін немесе қоғамдық көлік қолданамын
+      </button>
+
+      <!-- 2-видео -->
+      <button class="choice"
+        data-video="https://video.wixstatic.com/video/2c8d0f_9414f5b119ef43ff8503e85a644fd2ce/720p/mp4/file.mp4"
+        data-title="Ағаш отырғызу">
+        <span class="radio"></span>
+        <span class="icon">🌳</span>
+        Ағаш отырғызамын және өсімдіктерді қорғаймын
+      </button>
+
+      <!-- 3-видео -->
+      <button class="choice"
+        data-video="https://video.wixstatic.com/video/2c8d0f_d944d3f64b334d38accd01acfaaf8114/720p/mp4/file.mp4"
+        data-title="Суды үнемдеу">
+        <span class="radio"></span>
+        <span class="icon">💧</span>
+        Суды үнемдеймін
+      </button>
+
+      <!-- 4-видео -->
+      <button class="choice"
+        data-video="https://video.wixstatic.com/video/2c8d0f_441af367d0f94e87a46b29585e6d44a3/720p/mp4/file.mp4"
+        data-title="Қоқысты сұрыптау">
+        <span class="radio"></span>
+        <span class="icon">♻️</span>
+        Қоқысты сұрыптаймын
+      </button>
+
+      <!-- 5-видео -->
+      <button class="choice"
+        data-video="https://video.wixstatic.com/video/2c8d0f_50310a812931486891f74e21783bebc4/720p/mp4/file.mp4"
+        data-title="Электр энергиясын үнемдеу">
+        <span class="radio"></span>
+        <span class="icon">☀️</span>
+        Электр энергиясын үнемдеймін
+      </button>
+    </section>
+  </main>
+
+  <div id="videoModal">
+    <div class="videoCard">
+      <button id="closeVideo" aria-label="Жабу">×</button>
+      <h2 id="videoTitle"></h2>
+      <video id="ecoVideo" controls playsinline></video>
+    </div>
+  </div>
+
+  <script>
+    const choices = document.querySelectorAll(".choice");
+    const videoModal = document.getElementById("videoModal");
+    const ecoVideo = document.getElementById("ecoVideo");
+    const videoTitle = document.getElementById("videoTitle");
+    const closeVideo = document.getElementById("closeVideo");
+
+    choices.forEach((choice) => {
+      choice.addEventListener("click", () => {
+        choices.forEach((item) => item.classList.remove("selected"));
+        choice.classList.add("selected");
+
+        videoTitle.textContent = choice.dataset.title;
+        ecoVideo.src = choice.dataset.video;
+        ecoVideo.load();
+
+        videoModal.classList.add("show");
+
+        ecoVideo.play().catch(() => {});
+      });
+    });
+
+    function closeVideoModal() {
+      ecoVideo.pause();
+      videoModal.classList.remove("show");
+    }
+
+    closeVideo.addEventListener("click", closeVideoModal);
+
+    videoModal.addEventListener("click", (event) => {
+      if (event.target === videoModal) {
+        closeVideoModal();
+      }
+    });
+  </script>
+</body>
+</html>
