@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ECO Quest — Байланыс</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      background: transparent;
+      font-family: 'Manrope', Arial, sans-serif;
+      color: #123d27;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    .contact-section {
+      width: 100%;
+      padding: 35px 15px;
+      background: transparent;
+    }
+
+    .contact-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 25px;
+      max-width: 1100px;
+      margin: auto;
+      padding: 45px 20px 20px;
+    }
+
+    /* Тіл ауыстыру батырмалары */
+
+    .language-switcher {
+      position: absolute;
+      top: 5px;
+      right: 20px;
+      z-index: 5;
+      display: flex;
+      gap: 6px;
+    }
+
+    .language-btn {
+      padding: 8px 11px;
+      border: 1px solid #167a42;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #07552a;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .language-btn.active,
+    .language-btn:hover {
+      background: #126b3a;
+      color: #ffffff;
+    }
+
+    /* Сол жақ бөлік */
+
+    .contact-info {
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 23px;
+      background: rgba(248, 255, 248, 0.94);
+      box-shadow: 0 10px 35px rgba(20, 80, 45, 0.12);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 30px;
+      color: #123d27;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .logo-icon {
+      display: grid;
+      width: 45px;
+      height: 45px;
+      place-items: center;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #35b96b, #126b3a);
+      color: #ffffff;
+      font-size: 23px;
+      box-shadow: 0 7px 20px rgba(35, 134, 75, 0.25);
+    }
+
+    .contact-info h1 {
+      margin-bottom: 20px;
+      color: #123d27;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .contact-info h1 span {
+      color: #086133;
+    }
+
+    .contact-info p {
+      margin-bottom: 28px;
+      color: #173d29;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 17px 0;
+      color: #173d29;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .info-icon {
+      display: grid;
+      flex-shrink: 0;
+      width: 43px;
+      height: 43px;
+      place-items: center;
+      border: 1px solid #b6dac0;
+      border-radius: 13px;
+      background: #e4f5e8;
+      font-size: 20px;
+    }
+
+    .direct-contact {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 22px;
+      padding: 12px 18px;
+      border: 1px solid #79ad88;
+      border-radius: 12px;
+      background: #e3f4e7;
+      color: #07552a;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .direct-contact:hover {
+      transform: translateY(-2px);
+      background: #126b3a;
+      color: #ffffff;
+    }
+
+    /* Оң жақ форма */
+
+    .contact-form {
+      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 23px;
+      background: rgba(248, 255, 248, 0.96);
+      box-shadow: 0 10px 35px rgba(20, 80, 45, 0.12);
+    }
+
+    .form-title {
+      margin-bottom: 22px;
+      color: #123d27;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 17px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #173d29;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #91b39a;
+      border-radius: 11px;
+      outline: none;
+      background: #ffffff;
+      color: #102f20;
+      font-family: inherit;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #18854a;
+      box-shadow: 0 0 0 3px rgba(24, 133, 74, 0.18);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #516e5b;
+      opacity: 1;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 16px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #188c4a, #0c6032);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 8px 20px rgba(35, 140, 76, 0.25);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 13px 25px rgba(35, 140, 76, 0.35);
+    }
+
+    .form-note {
+      margin-top: 13px;
+      color: #173d29;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* Телефонға бейімдеу */
+
+    @media (max-width: 750px) {
+      .contact-section {
+        padding: 15px 10px;
+      }
+
+      .contact-card {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 45px 0 15px;
+      }
+
+      .language-switcher {
+        top: 3px;
+        right: 0;
+      }
+
+      .contact-info {
+        padding: 22px;
+      }
+
+      .contact-info h1 {
+        font-size: 34px;
+      }
+
+      .contact-info p {
+        font-size: 15px;
+      }
+
+      .contact-form {
+        padding: 22px 18px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="contact-section">
+    <div class="contact-card">
+
+      <!-- Тіл таңдау -->
+      <div class="language-switcher">
+        <button class="language-btn active" type="button" data-language="kk">
+          ҚАЗ
+        </button>
+
+        <button class="language-btn" type="button" data-language="ru">
+          РУС
+        </button>
+
+        <button class="language-btn" type="button" data-language="en">
+          ENG
+        </button>
+      </div>
+
+      <!-- Сол жақ ақпарат -->
+      <div class="contact-info">
+        <div class="logo">
+          <div class="logo-icon">🌿</div>
+          ECO QUEST
+        </div>
+
+        <h1 data-i18n-html="heading">
+          Бізбен<br><span>байланысыңыз</span>
+        </h1>
+
+        <p data-i18n="intro">
+          Табиғатты қорғау – біздің ортақ міндетіміз.
+          Сұрақтарыңыз немесе ұсыныстарыңыз болса, бізге хабарласыңыз!
+        </p>
+
+        <div class="info-item">
+          <div class="info-icon">🌍</div>
+          <span data-i18n="infoFuture">Болашақ үшін бірге!</span>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">💚</div>
+          <span data-i18n="infoEcology">Экология – біздің таңдауымыз</span>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon">📱</div>
+          <span data-i18n="infoWhatsapp">WhatsApp арқылы байланыс</span>
+        </div>
+
+        <a
+          class="direct-contact"
+          href="https://wa.me/77757404100"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span data-i18n="directWhatsapp">
+            💬 WhatsApp-қа тікелей жазу →
+          </span>
+        </a>
+      </div>
+
+      <!-- Хабарлама формасы -->
+      <div class="contact-form">
+        <div class="form-title" data-i18n="formTitle">
+          Хабарлама қалдырыңыз
+        </div>
+
+        <form id="contactForm">
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="firstName" data-i18n="firstName">
+                Аты *
+              </label>
+
+              <input
+                type="text"
+                id="firstName"
+                placeholder="Атыңыз"
+                data-placeholder="firstNamePlaceholder"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="lastName" data-i18n="lastName">
+                Тегі *
+              </label>
+
+              <input
+                type="text"
+                id="lastName"
+                placeholder="Тегіңіз"
+                data-placeholder="lastNamePlaceholder"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="email" data-i18n="email">
+                Электрондық пошта *
+              </label>
+
+              <input
+                type="email"
+                id="email"
+                placeholder="example@gmail.com"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="phone" data-i18n="phone">
+                Телефон нөмірі
+              </label>
+
+              <input
+                type="tel"
+                id="phone"
+                placeholder="+7 777 123 45 67"
+              >
+            </div>
+
+            <div class="field full">
+              <label for="message" data-i18n="messageLabel">
+                Қандай көмек қажет? *
+              </label>
+
+              <textarea
+                id="message"
+                placeholder="Хабарламаңызды осында жазыңыз..."
+                data-placeholder="messagePlaceholder"
+                required
+              ></textarea>
+            </div>
+
+          </div>
+
+          <button type="submit" class="submit-btn" data-i18n="submit">
+            💬 WhatsApp арқылы жіберу →
+          </button>
+
+          <div class="form-note" data-i18n="formNote">
+            Хабарламаңыз WhatsApp арқылы жіберуге дайындалады.
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    const whatsappNumber = "77757404100";
+    let currentLanguage = "kk";
+
+    const translations = {
+      kk: {
+        title: "ECO Quest — Байланыс",
+        heading: "Бізбен<br><span>байланысыңыз</span>",
+        intro: "Табиғатты қорғау – біздің ортақ міндетіміз. Сұрақтарыңыз немесе ұсыныстарыңыз болса, бізге хабарласыңыз!",
+        infoFuture: "Болашақ үшін бірге!",
+        infoEcology: "Экология – біздің таңдауымыз",
+        infoWhatsapp: "WhatsApp арқылы байланыс",
+        directWhatsapp: "💬 WhatsApp-қа тікелей жазу →",
+        formTitle: "Хабарлама қалдырыңыз",
+        firstName: "Аты *",
+        firstNamePlaceholder: "Атыңыз",
+        lastName: "Тегі *",
+        lastNamePlaceholder: "Тегіңіз",
+        email: "Электрондық пошта *",
+        phone: "Телефон нөмірі",
+        messageLabel: "Қандай көмек қажет? *",
+        messagePlaceholder: "Хабарламаңызды осында жазыңыз...",
+        submit: "💬 WhatsApp арқылы жіберу →",
+        formNote: "Хабарламаңыз WhatsApp арқылы жіберуге дайындалады.",
+        whatsappTitle: "Жаңа хабарлама",
+        noPhone: "Көрсетілмеген",
+        whatsappFooter: "ECO QUEST сайты арқылы жіберілді."
+      },
+
+      ru: {
+        title: "ECO Quest — Контакты",
+        heading: "Свяжитесь<br><span>с нами</span>",
+        intro: "Защита природы — наша общая задача. Если у вас есть вопросы или предложения, свяжитесь с нами!",
+        infoFuture: "Вместе ради будущего!",
+        infoEcology: "Экология — наш выбор",
+        infoWhatsapp: "Связь через WhatsApp",
+        directWhatsapp: "💬 Написать в WhatsApp →",
+        formTitle: "Оставьте сообщение",
+        firstName: "Имя *",
+        firstNamePlaceholder: "Ваше имя",
+        lastName: "Фамилия *",
+        lastNamePlaceholder: "Ваша фамилия",
+        email: "Электронная почта *",
+        phone: "Номер телефона",
+        messageLabel: "Какая помощь вам нужна? *",
+        messagePlaceholder: "Напишите сообщение здесь...",
+        submit: "💬 Отправить через WhatsApp →",
+        formNote: "Ваше сообщение будет подготовлено для отправки через WhatsApp.",
+        whatsappTitle: "Новое сообщение",
+        noPhone: "Не указан",
+        whatsappFooter: "Отправлено с сайта ECO QUEST."
+      },
+
+      en: {
+        title: "ECO Quest — Contact",
+        heading: "Get in<br><span>touch with us</span>",
+        intro: "Protecting nature is our shared responsibility. If you have questions or suggestions, please contact us!",
+        infoFuture: "Together for the future!",
+        infoEcology: "Ecology is our choice",
+        infoWhatsapp: "Contact us via WhatsApp",
+        directWhatsapp: "💬 Write on WhatsApp →",
+        formTitle: "Leave a message",
+        firstName: "First name *",
+        firstNamePlaceholder: "Your first name",
+        lastName: "Last name *",
+        lastNamePlaceholder: "Your last name",
+        email: "Email address *",
+        phone: "Phone number",
+        messageLabel: "How can we help? *",
+        messagePlaceholder: "Write your message here...",
+        submit: "💬 Send via WhatsApp →",
+        formNote: "Your message will be prepared for WhatsApp.",
+        whatsappTitle: "New message",
+        noPhone: "Not provided",
+        whatsappFooter: "Sent from the ECO QUEST website."
+      }
+    };
+
+    function t(key) {
+      return translations[currentLanguage][key];
+    }
+
+    function changeLanguage(language) {
+      currentLanguage = language;
+      document.documentElement.lang = language;
+      document.title = t("title");
+
+      document.querySelectorAll("[data-i18n]").forEach(function (element) {
+        element.textContent = t(element.dataset.i18n);
+      });
+
+      document.querySelectorAll("[data-i18n-html]").forEach(function (element) {
+        element.innerHTML = t(element.dataset.i18nHtml);
+      });
+
+      document.querySelectorAll("[data-placeholder]").forEach(function (element) {
+        element.placeholder = t(element.dataset.placeholder);
+      });
+
+      document.querySelectorAll("[data-language]").forEach(function (button) {
+        button.classList.toggle(
+          "active",
+          button.dataset.language === language
+        );
+      });
+    }
+
+    document.querySelectorAll("[data-language]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        changeLanguage(button.dataset.language);
+      });
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName = document.getElementById("lastName").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      const text = `🌿 ECO QUEST — ${t("whatsappTitle")}
+
+👤 ${t("firstName").replace(" *", "")}: ${firstName}
+👤 ${t("lastName").replace(" *", "")}: ${lastName}
+
+📧 Email: ${email}
+📱 ${t("phone")}: ${phone || t("noPhone")}
+
+💬 ${t("messageLabel").replace(" *", "")}:
+${message}
+
+----------------------
+${t("whatsappFooter")}`;
+
+      const whatsappLink =
+        "https://wa.me/" +
+        whatsappNumber +
+        "?text=" +
+        encodeURIComponent(text);
+
+      window.open(whatsappLink, "_blank");
+    });
+
+    changeLanguage("kk");
+  </script>
+</body>
+</html>
