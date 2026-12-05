@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLIMATREADY — Қазақстан ауа райы</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: Arial, sans-serif;
+      background: transparent !important;
+      color: #000000;
+    }
+
+    body {
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: auto;
+      background: transparent !important;
+    }
+
+    .header {
+      position: relative;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      color: #000000;
+      font-size: 27px;
+    }
+
+    .header p {
+      margin: 0;
+      color: #000000;
+    }
+
+    .language-switcher {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      gap: 5px;
+    }
+
+    .language-switcher button {
+      padding: 7px 10px;
+      border: 1px solid #167a76;
+      border-radius: 8px;
+      background: rgba(255,255,255,.75);
+      color: #167a76;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .language-switcher button.active,
+    .language-switcher button:hover {
+      background: #167a76;
+      color: white;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 15px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(22,122,118,.4);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+      background: rgba(255,255,255,.78);
+      color: #19364b;
+    }
+
+    input:focus {
+      border-color: #167a76;
+      background: rgba(255,255,255,.95);
+    }
+
+    button {
+      background: #167a76;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #105d59;
+    }
+
+    #map {
+      width: 100%;
+      height: 430px;
+      border-radius: 15px;
+      border: 1px solid rgba(22,122,118,.3);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .status {
+      padding: 12px 5px;
+      color: #315c68;
+      font-size: 14px;
+    }
+
+    .weather-card {
+      background: rgba(255,255,255,.65);
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 15px;
+      padding: 22px;
+      margin-top: 10px;
+      box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    }
+
+    .city-title {
+      font-size: 23px;
+      color: #000000;
+    }
+
+    .temperature {
+      font-size: 55px;
+      font-weight: bold;
+      margin: 12px 0;
+      color: #183f55;
+    }
+
+    .condition {
+      font-size: 18px;
+      color: #315c68;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .detail {
+      background: rgba(237,245,245,.78);
+      padding: 17px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .detail strong {
+      display: block;
+      font-size: 20px;
+      margin-top: 8px;
+      color: #167a76;
+    }
+
+    .forecast-title {
+      margin-top: 25px;
+      color: #000000;
+    }
+
+    .forecast {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(100px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      margin-top: 15px;
+      padding-bottom: 10px;
+    }
+
+    .day {
+      min-width: 100px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 12px;
+      padding: 15px 8px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    }
+
+    .day strong {
+      display: block;
+      font-size: 18px;
+      margin: 12px 0;
+      color: #167a76;
+    }
+
+    .day p {
+      font-size: 13px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #526a7a;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .header {
+        padding-top: 42px;
+      }
+
+      .language-switcher {
+        top: 0;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+      }
+
+      #map {
+        height: 340px;
+      }
+
+      .details {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .temperature {
+        font-size: 43px;
+      }
+
+      .header h1 {
+        font-size: 21px;
+      }
+
+      .search-box button {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <header class="header">
+
+    <div class="language-switcher">
+      <button class="active" data-language="kk">ҚАЗ</button>
+      <button data-language="ru">РУС</button>
+      <button data-language="en">ENG</button>
+    </div>
+
+    <h1>🇰🇿 CLIMATREADY</h1>
+
+    <p data-i18n="subtitle">
+      Қазақстан қалаларының ауа райы болжамы
+    </p>
+
+  </header>
+
+  <div class="search-box">
+
+    <input
+      id="citySearch"
+      list="cities"
+      placeholder="Қаланы іздеу..."
+      data-placeholder="searchPlaceholder"
+    >
+
+    <datalist id="cities"></datalist>
+
+    <button id="searchButton" data-i18n="search">
+      Іздеу
+    </button>
+
+  </div>
+
+  <div id="map"></div>
+
+  <div class="status" id="status"></div>
+
+  <section class="weather-card">
+
+    <h2 class="city-title" id="cityName"></h2>
+
+    <div class="temperature" id="temp">--°C</div>
+
+    <div class="condition" id="condition"></div>
+
+    <div class="details">
+
+      <div class="detail">
+        <span data-i18n="wind">💨 Жел жылдамдығы</span>
+        <strong id="wind">--</strong>
+      </div>
+
+      <div class="detail">
+        <span data-i18n="humidity">💧 Ылғалдылық</span>
+        <strong id="humidity">--</strong>
+      </div>
+
+      <div class="detail">
+        <span data-i18n="rain">🌧 Жауын-шашын</span>
+        <strong id="rain">--</strong>
+      </div>
+
+    </div>
+
+  </section>
+
+  <h2 class="forecast-title" data-i18n="forecastTitle">
+    📅 7 күндік ауа райы болжамы
+  </h2>
+
+  <div class="forecast" id="forecast"></div>
+
+  <footer class="footer" data-i18n="footer">
+    Ауа райы деректері Open-Meteo арқылы алынады.
+    Карта деректері © OpenStreetMap.
+  </footer>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+const translations = {
+  kk: {
+    title: "CLIMATREADY — Қазақстан ауа райы",
+    subtitle: "Қазақстан қалаларының ауа райы болжамы",
+    searchPlaceholder: "Қаланы іздеу...",
+    search: "Іздеу",
+    chooseCity: "Қаланы таңдаңыз",
+    forecast: "Ауа райы болжамы",
+    wind: "💨 Жел жылдамдығы",
+    humidity: "💧 Ылғалдылық",
+    rain: "🌧 Жауын-шашын",
+    forecastTitle: "📅 7 күндік ауа райы болжамы",
+    footer: "Ауа райы деректері Open-Meteo арқылы алынады. Карта деректері © OpenStreetMap.",
+    mapReady: "Қазақстан картасы дайын.",
+    loading: "Ауа райы жүктелуде...",
+    notFound: "Қала табылмады. Тізімнен таңдаңыз.",
+    updated: "қаласының болжамы жаңартылды.",
+    error: "Ауа райы сервері жауап бермеді. Кейінірек қайталаңыз.",
+    popup: "Ауа райын көру",
+    cityEnd: " қаласы",
+    speed: "км/сағ",
+    millimeter: "мм",
+    days: ["Жс","Дс","Сс","Ср","Бс","Жм","Сб"],
+    weather: [
+      "☀️ Ашық", "🌤 Көбіне ашық", "⛅ Ала бұлтты",
+      "☁️ Бұлтты", "🌫 Тұман", "🌧 Жаңбыр",
+      "❄️ Қар", "⛈ Найзағай", "Ауа райы"
+    ]
+  },
+
+  ru: {
+    title: "CLIMATREADY — Погода Казахстана",
+    subtitle: "Прогноз погоды для городов Казахстана",
+    searchPlaceholder: "Найти город...",
+    search: "Найти",
+    chooseCity: "Выберите город",
+    forecast: "Прогноз погоды",
+    wind: "💨 Скорость ветра",
+    humidity: "💧 Влажность",
+    rain: "🌧 Осадки",
+    forecastTitle: "📅 Прогноз погоды на 7 дней",
+    footer: "Данные о погоде предоставлены Open-Meteo. Данные карты © OpenStreetMap.",
+    mapReady: "Карта Казахстана готова.",
+    loading: "Загрузка погоды...",
+    notFound: "Город не найден. Выберите его из списка.",
+    updated: "Прогноз для города обновлён.",
+    error: "Сервер погоды не отвечает. Попробуйте позже.",
+    popup: "Показать погоду",
+    cityEnd: "",
+    speed: "км/ч",
+    millimeter: "мм",
+    days: ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],
+    weather: [
+      "☀️ Ясно", "🌤 Преимущественно ясно", "⛅ Переменная облачность",
+      "☁️ Облачно", "🌫 Туман", "🌧 Дождь",
+      "❄️ Снег", "⛈ Гроза", "Погода"
+    ]
+  },
+
+  en: {
+    title: "CLIMATREADY — Kazakhstan Weather",
+    subtitle: "Weather forecast for cities in Kazakhstan",
+    searchPlaceholder: "Search for a city...",
+    search: "Search",
+    chooseCity: "Choose a city",
+    forecast: "Weather forecast",
+    wind: "💨 Wind speed",
+    humidity: "💧 Humidity",
+    rain: "🌧 Precipitation",
+    forecastTitle: "📅 7-day weather forecast",
+    footer: "Weather data provided by Open-Meteo. Map data © OpenStreetMap.",
+    mapReady: "Kazakhstan map is ready.",
+    loading: "Loading weather...",
+    notFound: "City not found. Choose one from the list.",
+    updated: "Weather forecast updated.",
+    error: "The weather server is not responding. Please try again later.",
+    popup: "View weather",
+    cityEnd: "",
+    speed: "km/h",
+    millimeter: "mm",
+    days: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+    weather: [
+      "☀️ Clear", "🌤 Mainly clear", "⛅ Partly cloudy",
+      "☁️ Cloudy", "🌫 Fog", "🌧 Rain",
+      "❄️ Snow", "⛈ Thunderstorm", "Weather"
+    ]
+  }
+};
+
+let currentLanguage = "kk";
+let selectedCity = null;
+let weatherData = null;
+let requestNumber = 0;
+
+const cities = [
+  ["Астана",51.1694,71.4491],
+  ["Алматы",43.2389,76.8897],
+  ["Шымкент",42.3417,69.5901],
+  ["Ақтау",43.6532,51.1605],
+  ["Атырау",47.0945,51.9238],
+  ["Ақтөбе",50.2839,57.1670],
+  ["Орал",51.2278,51.3865],
+  ["Қарағанды",49.8047,73.1094],
+  ["Павлодар",52.2873,76.9674],
+  ["Өскемен",49.9483,82.6275],
+  ["Семей",50.4111,80.2275],
+  ["Қостанай",53.2144,63.6246],
+  ["Петропавл",54.8728,69.1430],
+  ["Көкшетау",53.2833,69.3833],
+  ["Тараз",42.9000,71.3667],
+  ["Қызылорда",44.8488,65.4823],
+  ["Түркістан",43.3019,68.2690],
+  ["Талдықорған",45.0156,78.3739],
+  ["Жезқазған",47.7833,67.7667],
+  ["Екібастұз",51.7298,75.3266],
+  ["Рудный",52.9729,63.1168],
+  ["Балқаш",46.8481,74.9950],
+  ["Жаңаөзен",43.3412,52.8619]
+];
+
+function t(key) {
+  return translations[currentLanguage][key];
+}
+
+const map = L.map("map").setView([48,67],4.5);
+
+L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    attribution: "© OpenStreetMap"
+  }
+).addTo(map);
+
+const markers = {};
+const cityList = document.getElementById("cities");
+
+cities.forEach(city => {
+  const marker = L.marker([city[1], city[2]]).addTo(map);
+
+  marker.on("click", () => {
+    showWeather(city);
+  });
+
+  markers[city[0].toLowerCase()] = marker;
+
+  const option = document.createElement("option");
+  option.value = city[0];
+  cityList.appendChild(option);
+});
+
+function updateMarkers() {
+  cities.forEach(city => {
+    markers[city[0].toLowerCase()].bindPopup(
+      "<b>" + city[0] + "</b><br>" + t("popup")
+    );
+  });
+}
+
+function changeLanguage(language) {
+  currentLanguage = language;
+
+  document.documentElement.lang = language;
+  document.title = t("title");
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    element.textContent = t(element.dataset.i18n);
+  });
+
+  document.querySelectorAll("[data-placeholder]").forEach(element => {
+    element.placeholder = t(element.dataset.placeholder);
+  });
+
+  document.querySelectorAll("[data-language]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.language === language
+    );
+  });
+
+  updateMarkers();
+
+  if (selectedCity && weatherData) {
+    renderWeather(selectedCity, weatherData);
+  } else {
+    document.getElementById("cityName").textContent = t("chooseCity");
+    document.getElementById("condition").textContent = t("forecast");
+    document.getElementById("status").textContent = t("mapReady");
+  }
+}
+
+document.querySelectorAll("[data-language]").forEach(button => {
+  button.addEventListener("click", () => {
+    changeLanguage(button.dataset.language);
+  });
+});
+
+function searchCity() {
+  const value = document
+    .getElementById("citySearch")
+    .value
+    .trim()
+    .toLowerCase();
+
+  const city = cities.find(city =>
+    city[0].toLowerCase() === value
+  );
+
+  if (!city) {
+    document.getElementById("status").textContent = t("notFound");
+    return;
+  }
+
+  map.flyTo(
+    [city[1], city[2]],
+    9,
+    { duration: 1.5 }
+  );
+
+  markers[city[0].toLowerCase()].openPopup();
+  showWeather(city);
+}
+
+document.getElementById("searchButton")
+  .addEventListener("click", searchCity);
+
+document.getElementById("citySearch")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      searchCity();
+    }
+  });
+
+async function showWeather(city) {
+  selectedCity = city;
+
+  const thisRequest = ++requestNumber;
+
+  document.getElementById("cityName").textContent =
+    city[0] + t("cityEnd");
+
+  document.getElementById("status").textContent = t("loading");
+  document.getElementById("temp").textContent = "--°C";
+
+  const url =
+    "https://api.open-meteo.com/v1/forecast" +
+    "?latitude=" + city[1] +
+    "&longitude=" + city[2] +
+    "&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&forecast_days=7" +
+    "&timezone=Asia%2FAlmaty";
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Weather API error");
+    }
+
+    const data = await response.json();
+
+    if (thisRequest !== requestNumber) return;
+
+    weatherData = data;
+    renderWeather(city, data);
+
+  } catch (error) {
+    if (thisRequest !== requestNumber) return;
+
+    document.getElementById("status").textContent = t("error");
+  }
+}
+
+function renderWeather(city, data) {
+  const current = data.current;
+  const daily = data.daily;
+
+  document.getElementById("cityName").textContent =
+    city[0] + t("cityEnd");
+
+  document.getElementById("temp").textContent =
+    Math.round(current.temperature_2m) + "°C";
+
+  document.getElementById("condition").textContent =
+    weatherText(current.weather_code);
+
+  document.getElementById("wind").textContent =
+    current.wind_speed_10m + " " + t("speed");
+
+  document.getElementById("humidity").textContent =
+    current.relative_humidity_2m + "%";
+
+  document.getElementById("rain").textContent =
+    current.precipitation + " " + t("millimeter");
+
+  const forecast = document.getElementById("forecast");
+  forecast.innerHTML = "";
+
+  daily.time.forEach((date, index) => {
+    const day = document.createElement("div");
+    day.className = "day";
+
+    const weekDay = new Date(
+      date + "T12:00:00"
+    ).getDay();
+
+    day.innerHTML = `
+      <div>${t("days")[weekDay]}</div>
+      <strong>
+        ${Math.round(daily.temperature_2m_max[index])}° /
+        ${Math.round(daily.temperature_2m_min[index])}°
+      </strong>
+      <p>${weatherText(daily.weather_code[index])}</p>
+      <p>🌧 ${daily.precipitation_probability_max[index] ?? "--"}%</p>
+    `;
+
+    forecast.appendChild(day);
+  });
+
+  document.getElementById("status").textContent =
+    city[0] + " — " + t("updated");
+
+  setTimeout(() => {
+    map.invalidateSize();
+  }, 300);
+}
+
+function weatherText(code) {
+  const weather = t("weather");
+
+  if (code === 0) return weather[0];
+  if (code === 1) return weather[1];
+  if (code === 2) return weather[2];
+  if (code === 3) return weather[3];
+
+  if (code === 45 || code === 48) return weather[4];
+
+  if ([51,53,55,61,63,65,80,81,82].includes(code)) {
+    return weather[5];
+  }
+
+  if ([71,73,75,77,85,86].includes(code)) {
+    return weather[6];
+  }
+
+  if ([95,96,99].includes(code)) {
+    return weather[7];
+  }
+
+  return weather[8];
+}
+
+changeLanguage("kk");
+
+const aktau = cities.find(city => city[0] === "Ақтау");
+
+map.setView(
+  [aktau[1], aktau[2]],
+  7
+);
+
+showWeather(aktau);
+
+setTimeout(() => {
+  map.invalidateSize();
+}, 1000);
+
+window.addEventListener("resize", () => {
+  map.invalidateSize();
+});
+</script>
+
+</body>
+</html>
