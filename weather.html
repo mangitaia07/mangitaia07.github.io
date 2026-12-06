@@ -502,6 +502,7 @@ function updateMarkers() {
 }
 
 function changeLanguage(language) {
+  localStorage.setItem("ecoLanguage", language);
   currentLanguage = language;
 
   document.documentElement.lang = language;
@@ -695,7 +696,7 @@ function weatherText(code) {
   return weather[8];
 }
 
-changeLanguage("kk");
+changeLanguage(["kk", "ru", "en"].includes(localStorage.getItem("ecoLanguage")) ? localStorage.getItem("ecoLanguage") : "kk");
 
 const aktau = cities.find(city => city[0] === "Ақтау");
 

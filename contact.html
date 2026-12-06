@@ -549,6 +549,7 @@
     }
 
     function changeLanguage(language) {
+  localStorage.setItem("ecoLanguage", language);
       currentLanguage = language;
       document.documentElement.lang = language;
       document.title = t("title");
@@ -611,7 +612,7 @@ ${t("whatsappFooter")}`;
       window.open(whatsappLink, "_blank");
     });
 
-    changeLanguage("kk");
+    changeLanguage(["kk", "ru", "en"].includes(localStorage.getItem("ecoLanguage")) ? localStorage.getItem("ecoLanguage") : "kk");
   </script>
 </body>
 </html>

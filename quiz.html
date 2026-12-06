@@ -402,6 +402,7 @@ function text() {
 }
 
 function changeLanguage(newLanguage) {
+  localStorage.setItem("ecoLanguage", newLanguage);
   language = newLanguage;
 
   const t = text();
@@ -642,7 +643,7 @@ document.querySelectorAll("[data-lang]").forEach(button => {
   });
 });
 
-changeLanguage("kk");
+changeLanguage(["kk", "ru", "en"].includes(localStorage.getItem("ecoLanguage")) ? localStorage.getItem("ecoLanguage") : "kk");
 
 </script>
 
